@@ -238,6 +238,11 @@ async function refresh() {
     }
     state.overview = data;
     for (const row of data.assets.data ?? []) state.names.set(row.id, row);
+    if (staticMode && state.selected && !state.snapshot.assets[state.selected]) {
+      state.selected = null;
+      state.detail = null;
+      state.filtered = false;
+    }
     const main = [data.divergence, data.trends, data.rankings, data.feed];
     const rejected = main.every((part) => part.error === 'KEY_REJECTED');
     const failed = main.every((part) => part.error);
@@ -258,7 +263,7 @@ async function refresh() {
     renderOverview();
     renderFeed();
     const first = data.divergence.data?.[0]?.assetId ?? data.trends.data?.[0]?.assetId;
-    const target = staticMode && state.selected && !state.snapshot.assets[state.selected] ? first : state.selected ?? first;
+    const target = state.selected ?? first;
     if (target) await selectAsset(target);
     else renderDetail();
   } catch {

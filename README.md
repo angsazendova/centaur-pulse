@@ -2,7 +2,7 @@
 
 **Positioning Radar** shows where established public traders disagree with the rest of the crowd. Compare the two cohorts, open an asset’s positioning and trade list, and follow the evidence back to its original post. Built for the [Centaur Builder Challenge](https://www.centaur.io/campaigns/builder-challenge).
 
-<!-- Screenshot placeholder: add a verified Positioning Radar screenshot here. -->
+![Centaur Pulse Positioning Radar showing live divergence signals, positioning shifts, and the open trade drilldown](docs/positioning-radar.png)
 
 ## Start locally in under 10 minutes
 

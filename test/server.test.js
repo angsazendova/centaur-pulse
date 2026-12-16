@@ -67,3 +67,24 @@ test('keeps partial results and handles auth and rate failures without leaking u
   assert.deepEqual(data.trends, { error: 'RATE_LIMITED' });
   assert.equal(data.feed.data.length, 1);
 });
+
+test('only permits drilldowns for assets in the cached radar', async (t) => {
+  const calls = [];
+  const get = await start(t, { key: 'test-credential', fetcher(url) {
+    const path = new URL(url);
+    calls.push(path.pathname);
+    if (path.searchParams.get('windowDays') === '30') {
+      return Response.json({ success: true, data: { results: [{ assetId: 931, direction: 'short', delta: 2 }] } });
+    }
+    return centaurFixture(url);
+  } });
+  for (const id of [8675309, 9999]) {
+    const response = await get('/api/asset?id=' + id);
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { error: 'ASSET_NOT_ON_RADAR' });
+  }
+  assert.equal(calls.length, 4);
+  assert.ok(calls.every((path) => path.startsWith('/v2/signals/')));
+  assert.equal((await get('/api/asset?id=931')).status, 200);
+  assert.ok(calls.includes('/v2/assets/positioning'));
+});

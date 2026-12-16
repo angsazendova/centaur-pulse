@@ -9,6 +9,7 @@ const files = new Map([
   ['/pulse.svg', ['pulse.svg', 'image/svg+xml']],
 ]);
 const API = 'https://api.centaur.io/v2';
+const trendWindows = ['1', '7', '30'];
 const validAsset = (id) => typeof id === 'string' && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
 const json = (response, status, body) => {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -78,10 +79,18 @@ export function createCentaurReader({ key = process.env.CENTAUR_API_KEY, fetcher
     return get(path, { [parameter]: distinct.join(','), limit: distinct.length });
   }
 
+  const smartMoney = () => get('/signals/smart-money', { limit: 8 });
+  const trending = (window) => get('/signals/trending', { windowDays: window, limit: 8 });
+
+  async function hasAsset(id) {
+    const signals = await Promise.all([smartMoney(), ...trendWindows.map(trending)]);
+    return signals.some(({ data }) => data?.some(({ assetId }) => assetId === Number(id)));
+  }
+
   async function overview(window) {
     const [divergence, trends, rankings, feed] = await Promise.all([
-      get('/signals/smart-money', { limit: 8 }),
-      get('/signals/trending', { windowDays: window, limit: 8 }),
+      smartMoney(),
+      trending(window),
       get('/traders/rankings', { metric: 'win_rate', timeBasedPerformanceWindow: '30D', minPositions: 10, limit: 5 }),
       get('/feed', { limit: 8 }),
     ]);
@@ -102,7 +111,7 @@ export function createCentaurReader({ key = process.env.CENTAUR_API_KEY, fetcher
     return { positioning, positions, feed, traders };
   }
 
-  return { configured: Boolean(key), overview, asset };
+  return { configured: Boolean(key), overview, asset, hasAsset };
 }
 
 export function createPulseServer(options) {
@@ -119,11 +128,12 @@ export function createPulseServer(options) {
         if (!reader.configured) return json(response, 401, { error: 'API_KEY_MISSING' });
         if (url.pathname === '/api/overview') {
           const window = url.searchParams.get('window') ?? '7';
-          if (!['1', '7', '30'].includes(window)) return json(response, 400, { error: 'INVALID_WINDOW' });
+          if (!trendWindows.includes(window)) return json(response, 400, { error: 'INVALID_WINDOW' });
           return json(response, 200, await reader.overview(window));
         }
         const id = url.searchParams.get('id');
         if (!validAsset(id)) return json(response, 400, { error: 'INVALID_ASSET' });
+        if (!(await reader.hasAsset(id))) return json(response, 404, { error: 'ASSET_NOT_ON_RADAR' });
         return json(response, 200, await reader.asset(id));
       }
       const file = files.get(url.pathname);

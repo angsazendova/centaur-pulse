@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101310">
+  <meta name="description" content="Compare public traders’ positioning, then inspect the trades and source posts behind it.">
+  <title>Centaur Pulse — Social positioning radar</title>
+  <link rel="icon" href="./pulse.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell nav">
+      <a class="brand" href="./" aria-label="Centaur Pulse home"><img src="./pulse.svg" width="34" height="34" alt=""><span>Centaur<span class="brand-pulse"> Pulse</span></span></a>
+      <div class="nav-actions">
+        <span class="status" id="status" role="status"><span class="status-dot"></span><span id="status-text">Connecting</span></span>
+        <button class="refresh" id="refresh" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyemark"></span> MARKET INTELLIGENCE <span class="separator">/</span> 01</p>
+        <h1 id="title">Positioning Radar<span>.</span></h1>
+        <p class="hero-subtitle">See where established public traders and the crowd disagree. Follow the signal back to actual positions and source posts.</p>
+      </div>
+      <svg class="hero-chart" viewBox="0 0 390 170" aria-hidden="true">
+        <defs>
+          <pattern id="hero-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0v28" fill="none" stroke="#29372c"/></pattern>
+          <linearGradient id="hero-wash" x2="0" y2="1"><stop stop-color="#85d696" stop-opacity=".16"/><stop offset="1" stop-color="#85d696" stop-opacity="0"/></linearGradient>
+        </defs>
+        <path d="M0 0h390v170H0z" fill="url(#hero-grid)"/>
+        <path d="m0 135 45-11 31 10 40-49 29 15 26-29 40 13 44-36 43 13 42-37 32 4V170H0Z" fill="url(#hero-wash)"/>
+        <path d="m0 135 45-11 31 10 40-49 29 15 26-29 40 13 44-36 43 13 42-37 32 4" fill="none" stroke="#85d696" stroke-width="2"/>
+        <path d="m0 111 45 8 31-11 40 15 29-39 26 20 40-19 44 15 43-22 42 12 32-14" fill="none" stroke="#de9c79" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <circle cx="372" cy="28" r="4" fill="#adf7b5"/>
+        <circle cx="372" cy="76" r="3" fill="#de9c79"/>
+        <text x="377" y="155" text-anchor="end" fill="#a7b5a5" font-size="10" font-family="monospace" letter-spacing="1">ILLUSTRATION</text>
+      </svg>
+    </section>
+    <aside class="notice" id="notice" hidden aria-live="polite"></aside>
+    <div class="dashboard">
+      <div class="dashboard-column">
+      <section class="panel divergence" aria-labelledby="divergence-title">
+        <div class="panel-head">
+          <div><p class="kicker">01 / CONTRARIAN SIGNALS</p><h2 id="divergence-title">Smart money vs. crowd</h2><p class="panel-help">Where leaders and asset specialists are positioned opposite other traders.</p></div>
+          <span class="tag">RANKED BY GAP</span>
+        </div>
+        <div id="divergence"></div>
+      </section>
+      <section class="panel focus" aria-labelledby="focus-title" id="asset-focus">
+        <div class="panel-head">
+          <div><p class="kicker">03 / ASSET DRILLDOWN</p><h2 id="focus-title">Positioning &amp; open trades</h2><p class="panel-help" id="focus-subtitle">Choose an asset above to inspect its open book.</p></div>
+          <span class="tag" id="focus-symbol" hidden></span>
+        </div>
+        <div id="positioning"></div>
+        <div id="positions"></div>
+      </section>
+      </div>
+      <div class="dashboard-column">
+      <section class="panel trends" aria-labelledby="trends-title">
+        <div class="panel-head">
+          <div><p class="kicker">02 / MOMENTUM</p><h2 id="trends-title">Positioning shifts</h2><p class="panel-help">Change in net trader count.</p></div>
+        </div>
+        <div class="segment" id="windows" role="group" aria-label="Trend window">
+          <button type="button" data-window="1" aria-pressed="false">1D</button>
+          <button type="button" data-window="7" aria-pressed="true">7D</button>
+          <button type="button" data-window="30" aria-pressed="false">30D</button>
+        </div>
+        <div id="trends"></div>
+      </section>
+      <section class="panel ranking" aria-labelledby="ranking-title">
+        <div class="panel-head">
+          <div><p class="kicker">04 / TRACK RECORDS</p><h2 id="ranking-title">Top traders</h2><p class="panel-help">Win rate 30 days after entry, with at least 10 scored positions.</p></div>
+        </div>
+        <div id="rankings"></div>
+      </section>
+      </div>
+      <section class="panel activity" aria-labelledby="activity-title">
+        <div class="panel-head">
+          <div><p class="kicker">05 / SOURCE EVIDENCE</p><h2 id="activity-title">Latest activity</h2><p class="panel-help" id="feed-subtitle">Recent public trade events and views, linked to their original posts.</p></div>
+          <button class="feed-toggle" type="button" id="feed-toggle" hidden>Show all activity</button>
+        </div>
+        <div id="feed"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="shell footer"><span>Powered by <a href="https://www.centaur.io/" target="_blank" rel="noopener noreferrer">Centaur</a> <span class="separator">/</span> Public signals, not investment advice.</span><span id="refresh-note">Refreshes every 60 seconds while visible.</span></footer>
+</body>
+</html>

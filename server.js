@@ -81,6 +81,7 @@ export function createCentaurReader({ key = process.env.CENTAUR_API_KEY, fetcher
 
   const smartMoney = () => get('/signals/smart-money', { limit: 8 });
   const trending = (window) => get('/signals/trending', { windowDays: window, limit: 8 });
+  const recentFeed = (query) => get('/feed', { ...query, kinds: 'trade,view' });
 
   async function hasAsset(id) {
     const signals = await Promise.all([smartMoney(), ...trendWindows.map(trending)]);
@@ -92,7 +93,7 @@ export function createCentaurReader({ key = process.env.CENTAUR_API_KEY, fetcher
       smartMoney(),
       trending(window),
       get('/traders/rankings', { metric: 'win_rate', timeBasedPerformanceWindow: '30D', minPositions: 10, limit: 5 }),
-      get('/feed', { limit: 8 }),
+      recentFeed({ limit: 8 }),
     ]);
     const [assets, traders] = await Promise.all([
       directory('/assets', 'assetIds', [...(divergence.data ?? []), ...(trends.data ?? [])].map((row) => row.assetId)),
@@ -105,7 +106,7 @@ export function createCentaurReader({ key = process.env.CENTAUR_API_KEY, fetcher
     const [positioning, positions, feed] = await Promise.all([
       get('/assets/positioning', { assetIds: id }),
       get('/positions/open', { assetIds: id, limit: 8 }),
-      get('/feed', { assetIds: id, limit: 6 }),
+      recentFeed({ assetIds: id, limit: 6 }),
     ]);
     const traders = await directory('/traders', 'traderIds', (positions.data ?? []).map((row) => row.traderId));
     return { positioning, positions, feed, traders };

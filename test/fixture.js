@@ -20,11 +20,12 @@ export async function centaurFixture(url) {
   const { pathname, searchParams } = new URL(url);
   const ids = searchParams.get('assetIds')?.split(',').map(Number);
   const window = Number(searchParams.get('windowDays'));
+  const kinds = (searchParams.get('kinds') ?? 'trade').split(',');
   const byPath = {
     '/v2/signals/smart-money': sample,
     '/v2/signals/trending': [{ assetId: window === 30 ? 2 : 1, delta: window === 30 ? -8 : 12, traderCount: 28, direction: window === 30 ? 'short' : 'long' }],
     '/v2/traders/rankings': [{ traderId: ada.id, rank: 1, metricValue: 71.4, timeBasedPerformance: { winRatePercentage: 71.4, positionsCount: 35 } }],
-    '/v2/feed': ids && !ids.includes(1) ? [] : [feedItem],
+    '/v2/feed': ids && !ids.includes(1) ? [] : [{ ...feedItem, views: kinds.includes('view') ? feedItem.views : [] }],
     '/v2/assets': [btc, eth, gold].filter((entry) => ids?.includes(entry.id)),
     '/v2/traders': [ada],
     '/v2/assets/positioning': [{ assetId: ids?.[0], openLongPositionsCount: 18, openShortPositionsCount: 12, totalOpenPositionsCount: 30, distinctHoldersCount: 27, longPercentage: 60, shortPercentage: 40, dataComputedAt: date }],

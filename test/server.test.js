@@ -50,6 +50,10 @@ test('proxies only fixed routes; carries the key upstream and reuses cached requ
   assert.equal(detail.positioning.data[0].assetId, 2);
   assert.equal(detail.positions.data[0].currentReturnPercentage, null);
   assert.deepEqual(detail.feed.data, []);
+  const feeds = calls.map((url) => new URL(url)).filter((url) => url.pathname === '/v2/feed');
+  assert.equal(feeds.length, 2);
+  assert.ok(feeds.every((url) => url.searchParams.get('kinds') === 'trade,view'));
+  assert.ok(feeds.some((url) => url.searchParams.get('assetIds') === '2'));
 });
 
 test('keeps partial results and handles auth and rate failures without leaking upstream bodies', async (t) => {

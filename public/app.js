@@ -228,17 +228,24 @@ async function refresh() {
   for (const button of $('windows').querySelectorAll('button')) button.disabled = true;
   try {
     let data;
+    let selectedOnRadar;
+    const selected = state.selected;
     if (staticMode) {
       state.snapshot = await request('./data/snapshot.json');
       data = state.snapshot.windows[state.window];
     } else {
       const { configured } = await request('/api/status');
       if (!configured) return showMissingKey();
-      data = await request('/api/overview?window=' + state.window);
+      const query = new URLSearchParams({ window: state.window });
+      if (selected) query.set('selected', selected);
+      ({ selectedOnRadar, ...data } = await request('/api/overview?' + query));
     }
     state.overview = data;
     for (const row of data.assets.data ?? []) state.names.set(row.id, row);
-    if (staticMode && state.selected && !state.snapshot.assets[state.selected]) {
+    const selectionDropped = staticMode
+      ? state.selected && !state.snapshot.assets[state.selected]
+      : state.selected === selected && selectedOnRadar === false;
+    if (selectionDropped) {
       state.selected = null;
       state.detail = null;
       state.filtered = false;

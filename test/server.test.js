@@ -89,6 +89,11 @@ test('only permits drilldowns for assets in the cached radar', async (t) => {
   }
   assert.equal(calls.length, 4);
   assert.ok(calls.every((path) => path.startsWith('/v2/signals/')));
+  const missing = await (await get('/api/overview?window=7&selected=8675309')).json();
+  assert.equal(missing.selectedOnRadar, false);
+  const otherWindow = await (await get('/api/overview?window=7&selected=931')).json();
+  assert.equal(otherWindow.selectedOnRadar, true);
+  assert.ok(otherWindow.trends.data.every(({ assetId }) => assetId !== 931));
   assert.equal((await get('/api/asset?id=931')).status, 200);
   assert.ok(calls.includes('/v2/assets/positioning'));
 });

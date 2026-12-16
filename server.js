@@ -130,7 +130,13 @@ export function createPulseServer(options) {
         if (url.pathname === '/api/overview') {
           const window = url.searchParams.get('window') ?? '7';
           if (!trendWindows.includes(window)) return json(response, 400, { error: 'INVALID_WINDOW' });
-          return json(response, 200, await reader.overview(window));
+          const selected = url.searchParams.get('selected');
+          if (selected !== null && !validAsset(selected)) return json(response, 400, { error: 'INVALID_ASSET' });
+          const [overview, selectedOnRadar] = await Promise.all([
+            reader.overview(window),
+            selected === null ? undefined : reader.hasAsset(selected),
+          ]);
+          return json(response, 200, { ...overview, selectedOnRadar });
         }
         const id = url.searchParams.get('id');
         if (!validAsset(id)) return json(response, 400, { error: 'INVALID_ASSET' });
